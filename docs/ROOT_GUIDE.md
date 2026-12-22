@@ -63,9 +63,9 @@ platform-tools\adb.exe shell getprop ro.build.version.incremental → 29540
 
 **手动步骤**（若不用向导）：
 1. **先**双击 `tools\工具包\驱动\zadig.exe`（UAC 点“是”），菜单 **Options → List All Devices** 打勾，把 Zadig 窗口放一边待命。**保持 Zadig 开着**。
-2. **再**让平板进下载模式：平板完全关机 → 按住 **音量减** → 插 USB 线 → 保持按住 **15 秒**（闪光点常亮）。
+2. **再**让平板进下载模式：平板完全关机 → 按住 **音量减** → 插 USB 线 → 保持按住 **15 秒**后松开。
 3. 平板进入下载模式后，**立刻回到 Zadig**：下拉框会刷新出设备，选含 **VID_1782 / PID_4D00** 的那一项（可能显示为 `Unknown Device (1782, 4D00)` 或 `Gadget Serial`）。
-   - 若下拉框没有：确认平板闪光点仍常亮、按住音量减；换回能识别的 USB 口；Zadig 菜单 **Options → List All Devices** 确认已打勾，必要时重开 Zadig。
+   - 若下拉框没有：先用 `tools\0_查看设备状态.bat` 确认“下载模式：在线”；若离线则重新进一次下载模式（按住音量减）；换回能识别的 USB 口；Zadig 菜单 **Options → List All Devices** 确认已打勾，必要时重开 Zadig。
 4. 右侧驱动选 **WinUSB**。
 5. 点 **Install Driver**，等安装完成（UAC 点“是”）。装完即使平板退出下载模式也没关系，驱动绑定已保存在系统里，以后进下载模式会自动生效。
 6. 验证：双击 `tools\0_查看设备状态.bat`，让平板进下载模式，应显示“下载模式：在线”。
@@ -143,7 +143,7 @@ ro.boot.vbmeta.device_state = unlocked
 2. 按住 **音量减** 不放
 3. 插入 USB 线，继续按住 **15 秒**后松开
 
-> 用 `tools\0_查看设备状态.bat` 可确认“下载模式：在线”。
+> 用 `tools\0_查看设备状态.bat` 可确认“下载模式：在线”。**判断依据以工具为准**：后置 LED 是否亮起因设备/系统而异（macOS 上实测不亮），不要靠闪光灯判断。
 
 ### 步骤 1：导出原厂 boot（备份，必须做）
 1. 让平板进入下载模式（见上）
@@ -177,7 +177,7 @@ ro.boot.vbmeta.device_state = unlocked
 4. 看到 `[成功] 已签名镜像` 即完成
 
 ### 步骤 5：刷入
-1. 拔掉 USB，关机，重新进入下载模式（后置闪光灯常亮）
+1. 拔掉 USB，关机，重新进入下载模式，并用 `tools\0_查看设备状态.bat` 确认“下载模式：在线”
 2. **进入下载模式后不要运行其他 spd_dump 脚本**（见附录 A 说明）
 3. 双击 `tools\4_刷入boot.bat`（UAC 点“是”）
 4. 看到 `[成功] 刷入完成！` 即完成
@@ -270,7 +270,7 @@ ro.boot.vbmeta.device_state = unlocked
 | PowerShell 脚本被拦 | 执行策略限制 | `powershell.exe -ExecutionPolicy Bypass -File xxx.ps1` |
 | 提权脚本没执行、日志时间戳没变 | UAC 弹窗没点“是” | 每次请求管理员权限都要点“是” |
 | 刷完卡开机 logo | boot 与机型/固件不匹配，或没签名 | 确认 V1.1.2/29540，刷回原厂 boot |
-| 后置闪光灯常亮但电脑检测不到 | USB 枚举失败 | 重新进下载模式，换回能识别的 USB 口 |
+| 按方法进了下载模式但 Zadig/工具检测不到设备 | USB 枚举失败 | 重新进下载模式，换回能识别的 USB 口 |
 
 ### 关键教训（供参考）
 - **两个 spd_dump 版本不能混用**：导出用原版（在 `spd_导出用`），刷入用 TomKing062 版（在 `spd_刷入用`）。
